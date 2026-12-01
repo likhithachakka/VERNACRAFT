@@ -1,168 +1,142 @@
-VERNACRAFT (వెర్నాక్రాఫ్ట్)
-AI-Powered Mother Tongue Pedagogy Platform for Primary Education in Jharkhand
-![Image](https://img.shields.io/badge/SIH-2026-brightgreen.svg)
-![Image](https://img.shields.io/badge/NEP%202020-Clause%204.11-blue.svg)
-![Image](https://img.shields.io/badge/Gemini%20API-3.1%20Flash%20%7C%20Live-orange.svg)
-![Image](https://img.shields.io/badge/Bhashini-IndicTrans--v2-purple.svg)
-![Image](https://img.shields.io/badge/PWA-Offline%20Ready-emerald.svg)
-📌 Executive Summary & Problem Context
-In the tribal belts of Jharkhand (Dumka, Chaibasa, Gumla, Khunti), over 32 indigenous communities (Santhal, Munda, Ho, Oraon/Kurukh) speak native languages at home. However, state curriculum and textbooks are predominantly printed in standard Hindi or English.
-This mismatch creates a severe "Language Shock" in Classes 1 through 5, leading to:
-High Primary Dropout Rates: Nearly 44.8% of tribal students fall behind or drop out due to incomprehension.
-Teacher-Student Communication Gap: Non-tribal teachers cannot speak or explain science/math in tribal mother tongues.
-Flawed Machine Translation: Generic translators (like Google Translate) produce literal dictionary translations lacking pedagogical context or relatable examples.
-Rural Connectivity Deficit: Over 60% of rural tribal schools face frequent electricity and 4G internet blackouts.
-VERNACRAFT solves this by moving from "Mechanical Translation" to "Deep Conceptual Pedagogy". It leverages Google Gemini AI and Bhashini IndicTrans-v2 to create culturally-grounded explanations (using village analogies like the cooking hearth chulha, village ponds, and farming), voice-guided AI tutoring, real-time smartboard animations, and offline-first printable bilingual worksheets.
-🚀 Key Features
-1. 🎙️ Sathi AI Voice & Text Tutor
-Bidirectional conversational learning companion for young children.
-Voice-first design: Primary school children speak naturally into the microphone without needing to type.
-Empathetic character states (idle, thinking, explaining, cheering) with real-time text-to-speech audio in indigenous scripts (Santhali Ol Chiki ᱥᱟᱱᱛᱟᱲᱤ, Hindi, Telugu, Mundari, Ho).
-2. 👩‍🏫 1-Click Pedagogical Lesson Generator
-Teachers select Grade (Class 1–5), Subject (EVS, Science, Math), and Target Vernacular.
-Generates 4-step concept breakdowns, local village analogies (e.g., explaining Condensation via a boiling rice pot lid), indigenous stories, and bilingual glossaries.
-3. 🖥️ Interactive Classroom Live Mode
-Projector and smartboard-optimized high-contrast view for rural classrooms.
-Real-time HTML5 Canvas animation engine showing scientific phenomena step-by-step with synchronized vernacular audio narration.
-4. 📝 1-Click Printable Bilingual Worksheets
-Built for schools without internet or devices.
-Auto-generates printable A4 worksheets with bilingual vocabulary matching, everyday life observation questions, and answer keys.
-5. 🎯 Adaptive Quiz & Misconception Diagnosis Engine
-Goes beyond standard scoring: diagnoses why a student answered incorrectly.
-Detects foundational misunderstandings (e.g., confusing evaporation with boiling) and triggers instant vernacular remedial micro-lessons.
-6. 📴 100% Offline Rural Classroom Architecture (PWA)
-Full Progressive Web App compliance with Service Workers and IndexedDB.
-Teachers can pre-cache entire lesson bundles; classroom mode and quizzes run seamlessly even during total network outages.
-🏗️ Technical Architecture
-code
-Code
-┌────────────────────────────────────────────────────────────────────────┐
-│                        CLIENT LAYER (BROWSER / PWA)                    │
-│  React 19 + TypeScript + Tailwind CSS                                  │
-│  • Voice WebRTC (Microphone Audio Capture)                             │
-│  • Dynamic HTML5 Canvas Visualizer                                     │
-│  • PWA Service Worker + IndexedDB Offline Sync Cache                   │
-└───────────────────────────────────┬────────────────────────────────────┘
-                                    │ HTTP / WebSocket (/live)
-┌───────────────────────────────────▼────────────────────────────────────┐
-│                    SECURE SERVER LAYER (Node.js / Express)             │
-│  • Strict Server-Side Key Proxy (Zero Secret Leakage in Frontend)      │
-│  • In-Memory Resilient Demo & Analytics Store                          │
-│  • Rate-Limit & Error Fallback Controller                              │
-└───────────────────┬───────────────────────────────┬────────────────────┘
-                    │                               │
-┌───────────────────▼─────────────┐   ┌─────────────▼────────────────────┐
-│         GOOGLE GEMINI AI        │   │        BHASHINI AI MISSION       │
-│  • Gemini 3.1 Flash / Flash-Lite│   │  • IndicTrans-v2 Pipeline        │
-│  • Gemini 3.8 Live Voice API    │   │  • Phonetic Synthesizer          │
-│  • Gemini 3.5 Transcribe        │   │  • Sovereign Indian Language SDK │
-└─────────────────────────────────┘   └──────────────────────────────────┘
-🌐 Supported Vernaculars & Tribal Languages
-Language	Script / Code	Native Representation	Regional Focus
-Santhali	Ol Chiki (sat)	ᱥᱟᱱᱛᱟᱲᱤ	Dumka, Santhal Pargana, Chaibasa
-Mundari	Mundari / Devanagari (mun)	मुण्डारी	Khunti, Ranchi, West Singhbhum
-Ho	Warang Chiti / Devanagari (hoc)	ᱦᱳ / हो	Kolhan Division, Chaibasa
-Kurukh (Oraon)	Tolong Siki / Devanagari (kru)	कुड़ुख़	Gumla, Lohardaga, Latehar
-Hindi	Devanagari (hi)	हिन्दी	State Lingua Franca
-Telugu	Telugu (te)	తెలుగు	Multi-State Tribal Alignment (AP/TS)
-English	Latin (en)	English	Primary Curriculum Anchor
-🛠️ Project Structure
-code
-Code
-├── dev-dist/                  # Build cache
-├── public/                    # Static assets & PWA manifest
-│   ├── favicon.svg
-│   └── manifest.json
-├── server/                    # Backend services
-│   ├── aiService.ts           # Google GenAI SDK integration & cascading fallbacks
-│   ├── bhashiniService.ts     # Bhashini IndicTrans-v2 bridge
-│   └── demoStore.ts           # Curriculum, lesson, quiz, and analytics state
-├── src/                       # Frontend application
-│   ├── components/            # Reusable UI & Canvas elements
-│   │   ├── AICharacter.tsx    # Sathi mascot with emotional states
-│   │   ├── DynamicAnimationCanvas.tsx # Visual physics/science animator
-│   │   ├── LiveVoiceDialog.tsx # Real-time voice interaction modal
-│   │   ├── Navbar.tsx         # Role switcher, vernacular picker, offline toggle
-│   │   ├── OfflineIndicator.tsx # Network state badge
-│   │   └── PWAInstallButton.tsx # 1-click home screen install
-│   ├── data/                  # Multilingual curriculum & demo standards
-│   │   ├── curriculum.ts
-│   │   ├── demoData.ts
-│   │   └── languages.ts
-│   ├── pages/                 # Full feature views
-│   │   ├── AITutorPage.tsx    # Sathi AI dialogue screen
-│   │   ├── AdaptiveQuizPage.tsx # Misconception diagnosis quiz
-│   │   ├── AutoAnimateToolPage.tsx # Scene animation generator
-│   │   ├── ClassroomPage.tsx  # Projector / Smartboard mode
-│   │   ├── CreateLessonPage.tsx # Teacher lesson creation studio
-│   │   ├── LandingPage.tsx    # Problem stats & solution overview
-│   │   ├── StudentAchievementsPage.tsx # XP & Gamified badges
-│   │   ├── StudentDashboard.tsx # Student learning portal
-│   │   ├── TeacherAnalyticsPage.tsx # Classroom retention & vernacular metrics
-│   │   ├── TeacherDashboard.tsx # Teacher hub
-│   │   ├── TranslationToolPage.tsx # Contextual cultural translator
-│   │   └── WorksheetsPage.tsx # Printable bilingual worksheet studio
-│   ├── services/              # Client API & audio handlers
-│   │   ├── api.ts             # API client with automatic offline fallback
-│   │   ├── liveAudio.ts       # WebSocket live audio stream
-│   │   ├── offlineStorage.ts  # LocalStorage / IndexedDB sync
-│   │   └── speech.ts          # Web Speech synthesis wrapper
-│   ├── types/                 # TypeScript interfaces & types
-│   ├── App.tsx                # Main router & state manager
-│   ├── index.css              # Tailwind CSS styles
-│   └── main.tsx               # Entry point
-├── index.html                 # HTML host document
-├── metadata.json              # Applet configuration & permissions
-├── package.json               # Dependencies and scripts
-├── server.ts                  # Express server entry point & WebSocket handler
-├── test_suite.py              # Automated QA test runner
-├── tsconfig.json              # TypeScript compiler configuration
-└── vite.config.ts             # Vite build settings
-🚦 Getting Started & Local Development
-Prerequisites
-Node.js 18+ or 20+
-npm or bun
-1. Clone & Install Dependencies
-code
-Bash
-git clone https://github.com/your-repo/vernacraft.git
-cd vernacraft
-npm install
-2. Environment Configuration
-Create a .env file in the root directory:
-code
-Env
-# Google Gemini API Key (Get from Google AI Studio: https://aistudio.google.com/)
-GEMINI_API_KEY=your_gemini_api_key_here
+# VERNACRAFT
 
-# Port Configuration
-PORT=3000
-3. Run Development Server
-code
-Bash
+VERNACRAFT is a mother-tongue learning platform prototype for primary-school classrooms in Jharkhand. It helps teachers present curriculum concepts with accessible explanations, familiar examples, visual lessons, quizzes, and bilingual worksheets.
+
+## Problem
+
+Children who learn at home in Santhali, Mundari, Ho, Kurukh, or another local language may encounter lessons primarily presented in Hindi or English. A literal translation alone does not always make a concept understandable, and intermittent internet access can make online-only learning tools difficult to use.
+
+## Proposed solution
+
+VERNACRAFT combines a teacher workspace and student learning experience with locally grounded sample lessons and optional server-side Gemini and Bhashini integrations. Its offline-friendly content and local fallback features keep the main application available when external services or API credentials are unavailable.
+
+## Key features
+
+- Teacher and student dashboards with role-based navigation.
+- Sample curriculum, lessons, quizzes, progress, and classroom analytics.
+- Lesson creation with a local fallback pedagogy response and procedural animation.
+- Interactive, pre-authored sample walkthrough at `/demo`.
+- Bilingual worksheets, translation tools, and student tutor pages.
+- Browser speech features and a Progressive Web App shell.
+- Optional Gemini and Bhashini integrations; API keys remain on the server.
+
+The walkthrough and local fallbacks are sample/procedural content, not live AI output. The app displays a demo-mode notice when required provider keys are not configured.
+
+## Technology stack
+
+- Frontend: React 19, TypeScript, Vite, Tailwind CSS, and a PWA service worker.
+- Backend: Node.js, Express, and WebSockets.
+- Optional providers: Google Gemini (`@google/genai`) and Bhashini ULCA.
+- Storage: in-memory demo store and browser offline storage; no database is required to start.
+- Containerization: Docker Compose.
+
+## System architecture
+
+```text
+Browser / PWA
+  React UI, sample curriculum, offline browser storage
+           │ same-origin HTTP / WebSocket
+           ▼
+Express application (single Node.js container)
+  REST API, in-memory demo data, local fallback engines
+       │ optional server-to-server requests
+       ├── Gemini API (GEMINI_API_KEY)
+       └── Bhashini ULCA (BHASHINI_API_KEY)
+```
+
+In development, Express serves the Vite middleware. In production, the same Express server serves the built frontend and API, so the browser uses one origin and no separate frontend service is required.
+
+## Project structure
+
+```text
+.
+├── public/                 # PWA icons and static assets
+├── server/
+│   ├── index.ts            # Express/WebSocket entry point and API routes
+│   ├── aiService.ts        # Gemini integration and local fallback engines
+│   ├── bhashiniService.ts  # Bhashini integration and local fallback
+│   ├── config.ts           # Server-side API-key placeholder validation
+│   └── demoStore.ts        # In-memory lessons, quizzes, and demo data
+├── src/
+│   ├── components/         # Shared interface components
+│   ├── data/               # Sample curriculum and lesson content
+│   ├── pages/              # Teacher, student, and demo screens
+│   ├── services/           # API client, offline storage, and audio
+│   └── App.tsx             # Application navigation and demo-mode notice
+├── Dockerfile
+├── docker-compose.yml
+├── .env.example
+├── package.json
+├── test_suite.py           # HTTP API smoke/functional test runner
+└── vite.config.ts
+```
+
+## Run with Docker
+
+Prerequisite: Docker Engine/Desktop with the Docker Compose plugin.
+
+```sh
+docker compose up --build
+```
+
+Open [http://localhost:5000](http://localhost:5000). The compose service builds the frontend and backend into one production container, maps host port `5000` to container port `5000`, and checks `/api/health`. No database or `.env` file is needed. Stop with `Ctrl+C`; use `docker compose down` to remove the stopped container.
+
+To publish on a different host port, set `PORT` in a root `.env` file (for example `PORT=8080`); the app still listens on port 5000 inside the container.
+
+## Run locally
+
+Prerequisite: Node.js 22 or newer and npm.
+
+```sh
+npm install
 npm run dev
-The application will launch at http://localhost:3000.
-4. Build for Production
-code
-Bash
+```
+
+Open [http://localhost:5000](http://localhost:5000). For a production build:
+
+```sh
 npm run build
 npm start
-🧪 Automated Testing & Verification
-The repository includes a comprehensive automated QA test suite (test_suite.py) testing all REST endpoints, AI prompts, XSS injection sanitization, Santhali Ol Chiki script handling, and edge cases:
-code
-Bash
+```
+
+Prerequisite for the HTTP test suite: Python 3. Run it against a running server with:
+
+```sh
 python3 test_suite.py
-Automated QA Test Summary:
-Functional Tests: 13/13 Passed (Health, Languages, Lessons, AI Pedagogy, Sathi Tutor, Worksheets, Quiz Submit, Analytics)
-Input Validation Tests: Passed (Graceful 400s on empty payloads, 12KB large input handling, XSS sanitization)
-Security Check: Verified zero API key exposure in client bundles.
-📜 Policy & Curriculum Alignment
-National Education Policy (NEP 2020) Clause 4.11 – 4.13: Mandates mother tongue as primary instruction medium through Grade 5.
-NIPUN Bharat & FLN Mission: Directly targets Foundational Literacy and Numeracy by overcoming language barriers.
-Digital India Bhashini Mission: Integrates sovereign AI Indian language models into primary government schools.
-Jharkhand JCERT & JEPC: Aligned with primary state curriculum standards for Environmental Studies, General Science, and Mathematics.
-👥 Contributors & Contact
-Application: Vernacraft
-Created for: Smart India Hackathon (SIH) 2026
-Contact: likhithachakka3@gmail.com
-License: MIT License
+# Windows:
+py -3 test_suite.py
+```
+
+The test runner uses port 5000 by default; set `PORT` if the server is using another local port.
+
+## Environment variables
+
+Copy `.env.example` to `.env` only if you want to configure local settings. It is not required for startup. Provider keys are read by the backend only and must never be added to frontend code or committed.
+
+| Variable | Purpose | Default / behavior |
+|---|---|---|
+| `PORT` | Local server port; Docker host port mapping | `5000` |
+| `NODE_ENV` | Runtime mode | Development with `npm run dev`; production in Docker |
+| `GEMINI_API_KEY` | Optional Gemini server-side integration | Unset/placeholder uses local fallback content |
+| `BHASHINI_API_KEY` | Optional Bhashini server-side translation | Unset/placeholder uses local fallback content |
+| `BHASHINI_USER_ID` | Optional Bhashini request identifier | `vernacraft-user` |
+
+Placeholder values such as `your_gemini_api_key` are treated as missing. `/api/ai/status` reports which credentials are absent without returning their values.
+
+## Demo mode
+
+The app starts without any provider keys. It shows a **Demo mode** notice naming missing keys, keeps navigation and dashboards available, and provides sample educational content and local procedural fallbacks. These responses are not represented as live AI output. `/demo` is a pre-authored interactive walkthrough, not a live model session. Browser-native speech features depend on browser support and are separate from Gemini inference.
+
+## API integrations
+
+Gemini and Bhashini credentials are consumed only by backend services. The client calls same-origin `/api/...` endpoints; there are no `VITE_` provider keys. `/api/ai/status` reports configured/missing provider status, `/api/health` is the container health endpoint, and `/api/bhashini/status` reports Bhashini configuration.
+
+Provider credentials enable external requests but do not guarantee provider availability. If an upstream service is unavailable, the application may use its local fallback; check the response/provider status and do not treat fallback content as a live model result. Real-time Gemini voice and other provider-dependent features require valid credentials and network access.
+
+## Screenshots and demo
+
+No screenshots or externally hosted demo video are included in this repository yet. The interactive walkthrough is available at [http://localhost:5000/demo](http://localhost:5000/demo) after starting the app; it uses pre-authored sample content.
+
+## Original implementation
+
+The repository includes the VERNACRAFT frontend, API, local educational data, and fallback implementations. Source history and line counts can demonstrate the implementation present in this checkout, but do not independently establish who authored each line or when it was written.

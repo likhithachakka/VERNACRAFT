@@ -65,12 +65,12 @@ export const TranslationToolPage: React.FC = () => {
       setBhashiniStatus(status);
       setBhashiniFeedback(
         status.configured
-          ? 'Bhashini AI securely configured and connected to the translation pipeline!'
-          : 'Bhashini AI is using the built-in pedagogical fallback until a server key is configured.'
+          ? 'Bhashini API key is configured. Provider availability is checked when translating.'
+          : 'Bhashini API key is missing. Translation uses the local educational fallback.'
       );
       setTimeout(() => setBhashiniFeedback(null), 4000);
     } catch {
-      setBhashiniFeedback('Bhashini AI pipeline active with fallback bridge.');
+      setBhashiniFeedback('Bhashini status is unavailable; local educational fallback remains available.');
     } finally {
       setIsTestingBhashini(false);
     }
@@ -142,6 +142,9 @@ export const TranslationToolPage: React.FC = () => {
     );
   };
 
+  const isLiveBhashiniResult = bhashiniResult?.provider === 'bhashini-nltm';
+  const isLiveGeminiResult = result?.provider === 'gemini';
+
   const toggleVoiceInput = () => {
     if (isListeningVoice) {
       speechRecognizer?.stop();
@@ -183,25 +186,33 @@ export const TranslationToolPage: React.FC = () => {
               Multilingual Voice &amp; Educational Translation Engine
             </h1>
             <p className="text-xs sm:text-sm text-slate-600 mt-1">
-              Powered by Government of India Bhashini AI (NLTM) &amp; Vernacraft Child-Centric Pedagogy.
+              Optional Bhashini integration and local child-centric translation fallbacks.
             </p>
           </div>
 
           {/* Bhashini Key Status Card */}
           <div className="bg-slate-900 text-white rounded-2xl p-3.5 border border-slate-800 shadow-md shrink-0">
             <div className="flex items-center gap-2">
-              <div className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
+              <div
+                className={`w-2.5 h-2.5 rounded-full ${
+                  bhashiniStatus?.configured ? 'bg-emerald-400' : 'bg-amber-400'
+                }`}
+              />
               <div className="text-left">
                 <div className="flex items-center gap-1.5">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-400">
-                    Bhashini AI Active
+                  <span
+                    className={`text-[10px] font-bold uppercase tracking-wider ${
+                      bhashiniStatus?.configured ? 'text-emerald-400' : 'text-amber-300'
+                    }`}
+                  >
+                    {bhashiniStatus?.configured ? 'Bhashini key configured' : 'Local demo fallback'}
                   </span>
                   <span className="px-1.5 py-0.2 rounded bg-emerald-950 text-emerald-300 border border-emerald-800 text-[9px] font-mono">
                     NLTM
                   </span>
                 </div>
                 <p className="text-[11px] font-mono text-slate-300">
-                  Status: {bhashiniStatus?.configured ? 'Configured securely' : 'Demo fallback'}
+                  Status: {bhashiniStatus?.configured ? 'Key present; not connection-tested' : 'No API key required'}
                 </p>
               </div>
             </div>
@@ -340,7 +351,7 @@ export const TranslationToolPage: React.FC = () => {
           <div className="flex items-center justify-between pt-1">
             <div className="flex items-center gap-2 text-xs text-slate-500">
               <Cpu className="w-4 h-4 text-emerald-600" />
-              <span>Simultaneous Bhashini IndicTrans + Vernacraft Pedagogy</span>
+              <span>Optional Bhashini integration + Vernacraft local fallback</span>
             </div>
 
             <button
@@ -351,7 +362,7 @@ export const TranslationToolPage: React.FC = () => {
               {isTranslating ? (
                 <>
                   <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>Translating via Bhashini &amp; Adapting...</span>
+                  <span>Preparing translation...</span>
                 </>
               ) : (
                 <>
@@ -373,14 +384,14 @@ export const TranslationToolPage: React.FC = () => {
                   <div className="flex items-center justify-between mb-3">
                     <span className="text-xs font-bold text-sky-900 uppercase tracking-wider flex items-center gap-1.5">
                       <Cpu className="w-4 h-4 text-sky-600" />
-                      Bhashini AI (NLTM)
+                      Optional Bhashini translation
                     </span>
                     <span className="text-[10px] font-mono text-sky-700 font-bold bg-sky-100 px-2 py-0.5 rounded border border-sky-200">
-                      IndicTrans NMT
+                      {isLiveBhashiniResult ? 'Bhashini IndicTrans' : 'Local demo fallback'}
                     </span>
                   </div>
                   <p className="text-xs text-slate-500 mb-2 font-medium">
-                    National Language Mission Output:
+                    {isLiveBhashiniResult ? 'Bhashini provider output:' : 'Predefined local sample output:'}
                   </p>
                   <div className="p-4 bg-white rounded-2xl border border-sky-200 text-xs sm:text-sm leading-relaxed text-slate-900 font-semibold">
                     {bhashiniResult?.translatedText || result?.translatedText}
@@ -389,7 +400,9 @@ export const TranslationToolPage: React.FC = () => {
 
                 <div className="mt-4 pt-3 border-t border-sky-200 flex items-center justify-between">
                   <span className="text-[11px] text-sky-800 font-medium">
-                    Govt. of India Certified Pipeline
+                    {isLiveBhashiniResult
+                      ? 'Returned by Bhashini ULCA'
+                      : 'Not a live Bhashini response'}
                   </span>
                   <button
                     type="button"
@@ -411,11 +424,11 @@ export const TranslationToolPage: React.FC = () => {
                       Vernacraft Pedagogy
                     </span>
                     <span className="text-[10px] font-mono text-emerald-700 font-bold bg-emerald-100 px-2 py-0.5 rounded border border-emerald-200">
-                      Class {gradeLevel} Spoken
+                      {isLiveGeminiResult ? 'Gemini response' : 'Local demo fallback'}
                     </span>
                   </div>
                   <p className="text-xs text-slate-500 mb-2 font-medium">
-                    Child-Centric Spoken Phrasing:
+                    {isLiveGeminiResult ? 'Gemini educational response:' : 'Predefined local sample output:'}
                   </p>
                   <div className="p-4 bg-white rounded-2xl border border-emerald-200 text-xs sm:text-sm leading-relaxed text-slate-900 font-bold">
                     {result?.translatedText || bhashiniResult?.translatedText}
@@ -425,7 +438,7 @@ export const TranslationToolPage: React.FC = () => {
                 <div className="mt-4 pt-3 border-t border-emerald-200 flex items-center justify-between">
                   <span className="text-[11px] text-emerald-800 font-bold flex items-center gap-1">
                     <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                    Spoken village vocabulary
+                    {isLiveGeminiResult ? 'Returned by Gemini' : 'Not a live AI response'}
                   </span>
                   <button
                     type="button"

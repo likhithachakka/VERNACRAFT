@@ -109,7 +109,7 @@ export const CreateLessonPage: React.FC<CreateLessonPageProps> = ({
         <div className="max-w-5xl mx-auto">
           <div className="flex items-center gap-2 text-emerald-700 text-xs font-bold uppercase tracking-wider mb-2">
             <Sparkles className="w-4 h-4" />
-            <span>AI Vernacular Lesson Studio</span>
+            <span>Vernacular Lesson Studio</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-black text-slate-900">
             Generate Mother-Tongue Lesson with Dynamic Animation
@@ -237,12 +237,12 @@ export const CreateLessonPage: React.FC<CreateLessonPageProps> = ({
               {isGenerating ? (
                 <>
                   <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>Generating AI Pedagogy &amp; Dynamic Animation...</span>
+                  <span>Preparing lesson &amp; animation...</span>
                 </>
               ) : (
                 <>
                   <Sparkles className="w-4 h-4" />
-                  <span>Generate AI Lesson &amp; Animation</span>
+                  <span>Generate Lesson &amp; Animation</span>
                 </>
               )}
             </button>
@@ -257,7 +257,7 @@ export const CreateLessonPage: React.FC<CreateLessonPageProps> = ({
               <div className="flex items-center justify-between pb-4 border-b border-slate-100">
                 <div>
                   <span className="text-xs font-bold text-emerald-700 uppercase">
-                    AI Pedagogical Blueprint
+                    Pedagogical Blueprint
                   </span>
                   <h2 className="text-xl font-black text-slate-900 mt-0.5">
                     {topic} — Mother-Tongue Teaching Plan
@@ -273,6 +273,10 @@ export const CreateLessonPage: React.FC<CreateLessonPageProps> = ({
                   <span>{savedSuccess ? 'Saved to Catalog!' : 'Save Lesson'}</span>
                 </button>
               </div>
+              <p role="status" className="text-xs font-medium text-slate-600">
+                Explanation source: {generatedPedagogy.provider === 'gemini' ? 'Gemini response' : 'Local demo fallback, not live AI'}.
+                {' '}Animation source: {generatedAnimation.provider === 'gemini-ai' ? 'Gemini response' : 'Procedural demo animation'}.
+              </p>
 
               {/* Vernacular Explanation & Analogy */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

@@ -1,9 +1,10 @@
 import json
+import os
 import urllib.request
 import urllib.error
 import time
 
-BASE_URL = "http://localhost:3000"
+BASE_URL = f"http://localhost:{os.environ.get('PORT', '5000')}"
 
 results = []
 

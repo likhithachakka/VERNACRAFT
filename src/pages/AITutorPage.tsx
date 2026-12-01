@@ -29,6 +29,7 @@ export const AITutorPage: React.FC = () => {
       text: string;
       vernacularText?: string;
       analogy?: string;
+      provider?: string;
       timestamp: string;
     }>
   >([
@@ -36,6 +37,7 @@ export const AITutorPage: React.FC = () => {
       sender: 'sathi',
       text: "Johar Birsa! I am Sathi, your learning friend. What would you like to explore today? You can speak or type in your mother tongue!",
       vernacularText: "ᱡᱚᱦᱟᱨ ᱵᱤᱨᱥᱟ! ᱤᱧ ᱫᱚ ᱥᱟᱛᱷᱤ ᱠᱟᱹᱱᱟᱹᱧ᱾ ᱛᱮᱦᱮᱧ ᱪᱮᱫ ᱵᱚ ᱪᱮᱫᱚᱜ-ᱟ? ᱟᱢᱟᱜ ᱟᱭᱳ ᱟᱲᱟᱝ ᱛᱮ ᱠᱩᱞᱤᱧ ᱢᱮ!",
+      provider: 'sample',
       timestamp: 'Just now',
     },
   ]);
@@ -96,6 +98,7 @@ export const AITutorPage: React.FC = () => {
         text: response.tutorSpeech,
         vernacularText: response.vernacularSpeech,
         analogy: response.suggestedAnalogy,
+        provider: response.provider,
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       };
 
@@ -315,11 +318,18 @@ export const AITutorPage: React.FC = () => {
                         <span className="text-[11px] font-bold text-emerald-800 flex items-center gap-1">
                           <span>Sathi (सार्थी)</span>
                         </span>
+                        <span className="text-[10px] text-slate-500">
+                          {m.provider === 'gemini'
+                            ? 'Gemini response'
+                            : m.provider === 'sample'
+                            ? 'Sample greeting'
+                            : 'Local demo response'}
+                        </span>
                         <button
                           type="button"
                           onClick={() => handleReplaySpeech(m.vernacularText || m.text, i)}
                           className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white hover:bg-emerald-50 text-emerald-800 text-[10px] font-semibold border border-slate-300 shadow-2xs transition-all cursor-pointer"
-                          title="Listen with Bhashini Vernacular Voice"
+                          title="Listen using your browser's speech engine"
                         >
                           {playingMessageIndex === i ? (
                             <>

@@ -143,7 +143,7 @@ export const AdaptiveQuizPage: React.FC<AdaptiveQuizPageProps> = ({
               <span>Adaptive Mother-Tongue Assessment</span>
               <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-mono font-bold flex items-center gap-1">
                 <Cpu className="w-3 h-3" />
-                Bhashini Voice NLTM
+                Browser Speech Synthesis
               </span>
             </div>
             <h1 className="text-xl sm:text-2xl font-black text-slate-900">
@@ -211,7 +211,7 @@ export const AdaptiveQuizPage: React.FC<AdaptiveQuizPageProps> = ({
                     title="Listen to question read aloud in mother tongue"
                   >
                     {isPlayingAudio ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
-                    <span>{isPlayingAudio ? 'Stop' : 'Bhashini Voice'}</span>
+                    <span>{isPlayingAudio ? 'Stop' : 'Listen'}</span>
                   </button>
                 </div>
               </div>

@@ -1,11 +1,12 @@
 import { GoogleGenAI } from '@google/genai';
+import { getConfiguredApiKey } from './config';
 
 let aiClient: GoogleGenAI | null = null;
 
 export function getAI(): GoogleGenAI | null {
   if (aiClient) return aiClient;
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (apiKey && apiKey !== 'MY_GEMINI_API_KEY' && apiKey.trim().length > 5) {
+  const apiKey = getConfiguredApiKey(process.env.GEMINI_API_KEY);
+  if (apiKey) {
     aiClient = new GoogleGenAI({
       apiKey,
       httpOptions: {
@@ -97,7 +98,7 @@ Return ONLY valid JSON with this exact schema:
 
     if (text) {
       try {
-        return JSON.parse(text);
+        return { ...JSON.parse(text), provider: 'gemini' };
       } catch (jsonErr) {
         console.warn('Failed to parse pedagogy JSON:', jsonErr);
       }
@@ -250,7 +251,7 @@ Return JSON:
 
     if (text) {
       try {
-        return JSON.parse(text);
+        return { ...JSON.parse(text), provider: 'gemini' };
       } catch (parseErr) {
         console.warn('JSON parse error in tutor, using fallback:', parseErr);
       }
@@ -326,7 +327,7 @@ Return JSON:
 
     if (parsed) {
       try {
-        return JSON.parse(parsed);
+        return { ...JSON.parse(parsed), provider: 'gemini' };
       } catch (parseErr) {
         console.warn('JSON parse error in translation, using fallback:', parseErr);
       }
@@ -351,6 +352,7 @@ function generateFallbackPedagogy(params: {
   const isSanthali = targetLanguage === 'sat';
 
   return {
+    provider: 'local-demo-fallback',
     conceptBreakdown: [
       `1. Everyday observation: Where do we notice ${topic} in our daily life?`,
       `2. The Main Secret: Breaking down the core process into simple steps.`,
@@ -696,6 +698,7 @@ function generateFallbackTutorResponse(params: {
 
   if (confusionLevel >= 2) {
     return {
+      provider: 'local-demo-fallback',
       tutorSpeech: `Don't worry at all! Let us use something you see in the village kitchen every single day. Think of a boiling pot of water on the chulha with a lid on top.`,
       vernacularSpeech: isHindi
         ? `बिल्कुल चिंता मत करो! आओ एक बहुत आसान उदाहरण से समझें। जब घर में चूल्हे पर मां पानी या भात उबालती है, तो ढक्कन पर पानी की बूंदें कैसे आ जाती हैं? वही तो ${currentTopic} है!`
@@ -710,6 +713,7 @@ function generateFallbackTutorResponse(params: {
   }
 
   return {
+    provider: 'local-demo-fallback',
     tutorSpeech: `Great question! ${currentTopic} is nature's way of recycling water and energy so all living beings have what they need to thrive.`,
     vernacularSpeech: isHindi
       ? `बहुत अच्छा सवाल! ${currentTopic} का मतलब है कि प्रकृति में पानी कभी खत्म नहीं होता, बल्कि घूम-फिर कर हमेशा लौट आता है।`
@@ -732,6 +736,7 @@ function generateFallbackTranslation(params: {
   const { text, targetLang } = params;
   if (targetLang === 'hi') {
     return {
+      provider: 'local-demo-fallback',
       translatedText: text
         .replace(/water cycle/gi, 'जल चक्र')
         .replace(/evaporation/gi, 'वाष्पीकरण (भाप बनना)')
@@ -749,6 +754,7 @@ function generateFallbackTranslation(params: {
   }
   if (targetLang === 'sat') {
     return {
+      provider: 'local-demo-fallback',
       translatedText: text
         .replace(/water cycle/gi, 'ᱫᱟᱜ ᱪᱟᱹᱠᱩᱨ (Dak Chakur)')
         .replace(/evaporation/gi, 'ᱫᱟᱜ ᱦᱟᱹᱣᱟᱹᱜ (Dak hawag)')
@@ -762,6 +768,7 @@ function generateFallbackTranslation(params: {
     };
   }
   return {
+    provider: 'local-demo-fallback',
     translatedText: text,
     phoneticGuide: 'Standard pronunciation',
     pedagogicalNote: 'Direct child-friendly adaptation.',
@@ -779,10 +786,7 @@ export async function transcribeAudioWithGemini(params: {
 }): Promise<{ transcript: string; model: string; durationEstimated?: string }> {
   const ai = getAI();
   if (!ai) {
-    return {
-      transcript: 'Gemini API key is required for live audio transcription.',
-      model: 'local-fallback',
-    };
+    throw new Error('GEMINI_API_KEY is missing or invalid; live audio transcription is unavailable.');
   }
 
   const mimeType = params.mimeType || 'audio/webm';
@@ -914,11 +918,7 @@ export async function liveConverseWithGemini(params: {
 }> {
   const ai = getAI();
   if (!ai) {
-    return {
-      responseText: 'Johar! I am Sathi. How can I help you today?',
-      vernacularResponse: 'ᱡᱚᱦᱟᱨ! ᱤᱧ ᱫᱚ ᱥᱟᱛᱷᱤ ᱠᱟᱹᱱᱟᱹᱧ᱾',
-      model: 'offline-companion',
-    };
+    throw new Error('GEMINI_API_KEY is missing or invalid; live voice conversation is unavailable.');
   }
 
   const systemInstruction =
@@ -969,4 +969,3 @@ export async function liveConverseWithGemini(params: {
     };
   }
 }
-

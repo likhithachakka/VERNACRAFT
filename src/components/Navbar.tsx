@@ -82,10 +82,14 @@ export const Navbar: React.FC<NavbarProps> = ({
     try {
       const s = await ApiService.getBhashiniStatus();
       setBhashiniStatus(s);
-      setBhashiniMsg('Live Connection Verified: Bhashini IndicTrans-v2 active!');
+      setBhashiniMsg(
+        s.configured
+          ? 'Bhashini API key is configured; provider connectivity is checked when translating.'
+          : 'Bhashini API key is missing; local educational fallback content is available.'
+      );
       setTimeout(() => setBhashiniMsg(null), 3500);
     } catch {
-      setBhashiniMsg('Bhashini active with pedagogical fallback bridge.');
+      setBhashiniMsg('Bhashini status could not be read; local educational fallback content remains available.');
     } finally {
       setIsTestingBhashini(false);
     }
@@ -99,7 +103,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   const selectedLangObj = getLanguage(currentLanguage);
   const bhashiniLabel = bhashiniStatus?.configured
-    ? 'Securely configured'
+    ? 'Key configured'
     : 'Demo fallback';
 
   return (
@@ -617,18 +621,18 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <span className="text-slate-400">Pipeline Status:</span>
                 <span className="text-emerald-400 font-bold flex items-center gap-1">
                   <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                  {bhashiniStatus?.configured ? 'ACTIVE &amp; CONNECTED' : 'DEMO FALLBACK'}
+                  {bhashiniStatus?.configured ? 'KEY CONFIGURED · NOT CONNECTION-TESTED' : 'DEMO FALLBACK'}
                 </span>
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-slate-400">Bhashini API Key:</span>
                 <span className="text-amber-300 font-bold">
-                  {bhashiniStatus?.configured ? 'Configured securely' : 'Not configured'}
+                  {bhashiniStatus?.configured ? 'Configured' : 'Not configured'}
                 </span>
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-slate-400">ULCA Pipeline:</span>
-                <span className="text-slate-200">IndicTrans-v2 / Indic-TTS</span>
+                <span className="text-slate-200">IndicTrans-v2 / Indic-TTS (when configured)</span>
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-slate-400">Target Region:</span>
@@ -638,24 +642,24 @@ export const Navbar: React.FC<NavbarProps> = ({
 
             <div className="space-y-2 text-xs">
               <span className="font-bold text-slate-700 block">
-                Active Bhashini AI Capabilities:
+                Features available with Bhashini or local support:
               </span>
               <div className="grid grid-cols-2 gap-2 text-slate-600">
                 <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100 flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                  <span>IndicTrans NMT Translation</span>
+                  <span>Bhashini IndicTrans translation (API key required)</span>
                 </div>
                 <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100 flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                  <span>Vernacular Text-to-Speech</span>
+                  <span>Browser speech synthesis</span>
                 </div>
                 <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100 flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                  <span>Mother-Tongue Pedagogy</span>
+                  <span>Local mother-tongue pedagogy fallback</span>
                 </div>
                 <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100 flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                  <span>Phonetic Ol Chiki &amp; Scripts</span>
+                  <span>Local script and phonetic support</span>
                 </div>
               </div>
             </div>

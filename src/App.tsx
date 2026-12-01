@@ -66,6 +66,41 @@ export default function App() {
   const [currentRole, setCurrentRole] = useState<UserRole>('student');
   const [currentLanguage, setCurrentLanguage] = useState<string>('hi');
   const [selectedLessonId, setSelectedLessonId] = useState<string>(DEMO_WATER_CYCLE_LESSON.id);
+  const [aiServiceNotice, setAiServiceNotice] = useState<{
+    demoMode: boolean;
+    message: string;
+  } | null>(null);
+
+  useEffect(() => {
+    let active = true;
+
+    fetch('/api/ai/status')
+      .then((response) => {
+        if (!response.ok) throw new Error('Unable to read AI configuration');
+        return response.json();
+      })
+      .then((status) => {
+        if (active) {
+          setAiServiceNotice({
+            demoMode: Boolean(status.demoMode),
+            message: status.message,
+          });
+        }
+      })
+      .catch(() => {
+        if (active) {
+          setAiServiceNotice({
+            demoMode: true,
+            message:
+              'Demo mode: AI service status is unavailable. Sample educational content and local fallback features remain available.',
+          });
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // Keep browser refresh/back/forward useful for a single-page demo.
   useEffect(() => {
@@ -200,6 +235,15 @@ export default function App() {
         currentLanguage={currentLanguage}
         onLanguageChange={setCurrentLanguage}
       />
+      {aiServiceNotice && (
+        <div
+          role="status"
+          className="bg-amber-100 px-4 py-2 text-center text-xs font-semibold text-amber-950"
+        >
+          <strong>{aiServiceNotice.demoMode ? 'Demo mode.' : 'AI service status.'}</strong>{' '}
+          {aiServiceNotice.message.replace(/^Demo mode:\s*/i, '')}
+        </div>
+      )}
 
       {/* Main Routed Page Content */}
       <main id="main-content" className="flex-1 pb-24 lg:pb-0">

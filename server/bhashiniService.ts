@@ -8,7 +8,7 @@ export interface BhashiniTranslationResult {
   translatedText: string;
   sourceLang: string;
   targetLang: string;
-  provider: 'bhashini-nltm' | 'bhashini-gemini-bridge' | 'bhashini-offline-engine';
+  provider: 'bhashini-nltm' | 'bhashini-offline-engine';
   apiKeyConfigured: boolean;
   modelDetails?: {
     modelName?: string;
@@ -30,11 +30,7 @@ export class BhashiniService {
     'https://dhruva-api.bhashini.gov.in/services/inference/pipeline';
 
   public static getApiKey(): string {
-    const key = process.env.BHASHINI_API_KEY?.trim();
-    if (key && key !== 'MY_BHASHINI_API_KEY' && key.length > 5) {
-      return key;
-    }
-    return '';
+    return getConfiguredApiKey(process.env.BHASHINI_API_KEY) ?? '';
   }
 
   public static isConfigured(): boolean {
@@ -44,7 +40,7 @@ export class BhashiniService {
 
   public static getStatus() {
     return {
-      status: this.isConfigured() ? 'active' : 'fallback',
+      status: this.isConfigured() ? 'configured' : 'fallback',
       configured: this.isConfigured(),
       service: 'Bhashini AI (National Language Translation Mission - NLTM)',
       supportedLanguages: [
@@ -243,10 +239,10 @@ export class BhashiniService {
       translatedText: translated,
       sourceLang,
       targetLang,
-      provider: 'bhashini-gemini-bridge',
+      provider: 'bhashini-offline-engine',
       apiKeyConfigured: this.isConfigured(),
       modelDetails: {
-        modelName: 'Vernacraft Pedagogical Bridge',
+        modelName: 'Local educational phrasebook fallback',
       },
       phoneticGuide:
         targetLang === 'sat'
@@ -354,3 +350,4 @@ export class BhashiniService {
   }
 }
 
+import { getConfiguredApiKey } from './config';

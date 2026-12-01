@@ -124,7 +124,7 @@ export const DemoPage: React.FC<DemoPageProps> = ({ onNavigate }) => {
               <span className="px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950 font-black text-[11px] uppercase tracking-wider">
                 SIH 2026 Walkthrough
               </span>
-              <span className="text-slate-400 text-xs">SIH26042 Live Judge Demonstration</span>
+              <span className="text-slate-400 text-xs">Pre-authored sample walkthrough · not a live AI session</span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-black text-white mt-1">
               The 17-Step Vernacraft Learning Cycle
@@ -277,7 +277,7 @@ export const DemoPage: React.FC<DemoPageProps> = ({ onNavigate }) => {
             >
               <div className="flex items-center gap-2 text-emerald-700 text-xs font-bold uppercase tracking-wider">
                 <Sparkles className="w-4 h-4 text-emerald-600" />
-                <span>Step {currentStep}: AI Vernacular Pedagogy Engine Active</span>
+                <span>Step {currentStep}: Sample vernacular pedagogy walkthrough</span>
               </div>
 
               <div className="space-y-4">

@@ -2,7 +2,6 @@ import express from 'express';
 import http from 'http';
 import path from 'path';
 import dotenv from 'dotenv';
-import { createServer as createViteServer } from 'vite';
 import { WebSocketServer, WebSocket } from 'ws';
 import { Modality } from '@google/genai';
 import {
@@ -16,14 +15,22 @@ import {
   generateVeoVideo,
   getVeoVideoStatus,
   liveConverseWithGemini,
-} from './server/aiService';
-import { BhashiniService } from './server/bhashiniService';
-import { demoStore } from './server/demoStore';
+} from './aiService';
+import { BhashiniService } from './bhashiniService';
+import { demoStore } from './demoStore';
 
 dotenv.config();
 
 const app = express();
-const PORT = 3000;
+const configuredPort = Number.parseInt(process.env.PORT ?? '', 10);
+const PORT =
+  Number.isInteger(configuredPort) && configuredPort > 0 && configuredPort <= 65535
+    ? configuredPort
+    : 5000;
+
+if (process.env.PORT && PORT !== configuredPort) {
+  console.warn(`Invalid PORT "${process.env.PORT}", using default port ${PORT}.`);
+}
 
 app.use(express.json({ limit: '50mb' }));
 app.use(express.urlencoded({ limit: '50mb', extended: true }));
@@ -200,9 +207,21 @@ app.post('/api/bhashini/simplify', (req, res) => {
 
 // Route Aliases & AI Status
 app.get('/api/ai/status', (req, res) => {
+  const geminiAvailable = isAIAvailable();
+  const bhashini = BhashiniService.getStatus();
+  const missingKeys = [
+    ...(!geminiAvailable ? ['GEMINI_API_KEY'] : []),
+    ...(!bhashini.configured ? ['BHASHINI_API_KEY'] : []),
+  ];
+
   res.json({
-    geminiAvailable: isAIAvailable(),
-    bhashini: BhashiniService.getStatus(),
+    geminiAvailable,
+    bhashini,
+    demoMode: missingKeys.length > 0,
+    missingKeys,
+    message: missingKeys.length
+      ? `Demo mode: ${missingKeys.join(' and ')} ${missingKeys.length === 1 ? 'is' : 'are'} not configured. Features requiring missing providers use local sample content; fallback responses are not live AI.`
+      : 'API keys are configured. External service availability can vary; local fallbacks may be used if a provider is unavailable.',
     timestamp: new Date().toISOString(),
   });
 });
@@ -442,6 +461,13 @@ app.post('/api/ai/generate-worksheet', (req, res) => {
 
 // Step 1: Start Veo video generation (aspectRatio: '16:9' or '9:16')
 app.post('/api/video/generate', async (req, res) => {
+  if (!isAIAvailable()) {
+    return res.status(503).json({
+      error: 'GEMINI_API_KEY is missing or invalid; video generation is unavailable in demo mode.',
+      demoMode: true,
+    });
+  }
+
   try {
     const { imageBase64, mimeType = 'image/png', prompt, aspectRatio = '16:9' } = req.body;
     const result = await generateVeoVideo({
@@ -464,6 +490,12 @@ app.post('/api/video/status', async (req, res) => {
     if (!operationName) {
       return res.status(400).json({ error: 'operationName is required' });
     }
+    if (!isAIAvailable()) {
+      return res.status(503).json({
+        error: 'GEMINI_API_KEY is missing or invalid; video status is unavailable in demo mode.',
+        demoMode: true,
+      });
+    }
     const status = await getVeoVideoStatus(operationName);
     res.json(status);
   } catch (err: any) {
@@ -478,6 +510,12 @@ app.post('/api/video/download', async (req, res) => {
     const { operationName } = req.body;
     if (!operationName) {
       return res.status(400).json({ error: 'operationName is required' });
+    }
+    if (!isAIAvailable()) {
+      return res.status(503).json({
+        error: 'GEMINI_API_KEY is missing or invalid; video download is unavailable in demo mode.',
+        demoMode: true,
+      });
     }
     const status = await getVeoVideoStatus(operationName);
     if (!status.videoUri) {
@@ -508,6 +546,12 @@ app.post('/api/ai/transcribe', async (req, res) => {
     if (!audioBase64) {
       return res.status(400).json({ error: 'audioBase64 payload is required' });
     }
+    if (!isAIAvailable()) {
+      return res.status(503).json({
+        error: 'GEMINI_API_KEY is missing or invalid; live audio transcription is unavailable in demo mode.',
+        demoMode: true,
+      });
+    }
     const result = await transcribeAudioWithGemini({
       audioBase64,
       mimeType,
@@ -524,6 +568,13 @@ app.post('/api/ai/transcribe', async (req, res) => {
 // VOICE CONVERSATIONS (gemini-3.8-live)
 // ==========================================
 app.post('/api/ai/live-converse', async (req, res) => {
+  if (!isAIAvailable()) {
+    return res.status(503).json({
+      error: 'GEMINI_API_KEY is missing or invalid; live voice conversation is unavailable in demo mode.',
+      demoMode: true,
+    });
+  }
+
   try {
     const { userInput, audioBase64, mimeType, systemPrompt, language } = req.body;
     const result = await liveConverseWithGemini({
@@ -621,6 +672,7 @@ async function startServer() {
   });
 
   if (process.env.NODE_ENV !== 'production') {
+    const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: {
         middlewareMode: true,
